@@ -69,11 +69,15 @@
         
         <!-- 大廳視圖 (Lobby) -->
         <div id="lobby-view" class="fade-in">
-            <!-- 學生進度儀表板 -->
             <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 mb-8 flex justify-between items-center flex-wrap gap-4">
                 <div>
                     <h2 class="text-2xl font-black text-slate-800">選擇漸進式特訓任務</h2>
-                    <p class="text-sm font-bold text-slate-500 mt-1">每個任務包含 3 個連貫關卡，首次完美通關可獲大量經驗！</p>
+                    <p class="text-sm font-bold text-slate-500 mt-1 mb-4">每個任務包含 3 個連貫關卡，首次完美通關可獲大量經驗！</p>
+                    
+                    <button onclick="openLearningGuide()" class="flex items-center gap-2 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl font-bold transition-all shadow-sm">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>學習錦囊：課前必讀</span>
+                    </button>
                 </div>
                 <div class="flex gap-4">
                     <div class="bg-blue-50 border border-blue-100 px-4 py-2 rounded-xl text-center">
@@ -116,12 +120,10 @@
                 <!-- 互動區 -->
                 <div id="q-interactive-zone" class="min-h-[150px]"></div>
 
-                <!-- 錯字 5 選 1 面板 (動態顯示) -->
+                <!-- 錯字 5 選 1 面板 -->
                 <div id="spot-options-panel" class="hidden mt-6 p-5 bg-blue-50/50 border border-blue-100 rounded-2xl fade-in">
                     <p class="text-sm font-black text-blue-800 mb-3 text-center">請為選中的錯字選擇正確的替換字：</p>
-                    <div class="grid grid-cols-5 gap-2" id="spot-options-container">
-                        <!-- 按鈕由 JS 動態生成 -->
-                    </div>
+                    <div class="grid grid-cols-5 gap-2" id="spot-options-container"></div>
                 </div>
 
                 <!-- 反饋區 -->
@@ -131,6 +133,53 @@
                 <div class="mt-8 flex justify-end hidden" id="q-action-buttons">
                     <button onclick="processNextSubQuestion()" id="btn-next-step" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-md flex items-center gap-2">
                         <span id="btn-next-text">進入下一階段</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 學習錦囊 Modal (預設隱藏) -->
+        <div id="learning-guide-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 fade-in">
+            <div class="bg-white rounded-3xl max-w-2xl w-full p-6 md:p-8 border border-slate-200 shadow-2xl flex flex-col max-h-[85vh]">
+                <div class="flex justify-between items-center pb-4 border-b border-slate-100 mb-4 shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 bg-indigo-100 text-indigo-600 rounded-xl">
+                            <i data-lucide="book-open" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-black text-xl text-slate-800">學習錦囊</h3>
+                            <p class="text-xs font-bold text-slate-500">Level 1：字詞基礎與成語</p>
+                        </div>
+                    </div>
+                    <button onclick="closeLearningGuide()" class="text-slate-400 hover:text-slate-600 transition-colors p-2 bg-slate-50 rounded-full hover:bg-slate-100">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                
+                <div class="overflow-y-auto pr-2 space-y-6 text-slate-700 text-base font-medium leading-relaxed">
+                    <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-100">
+                        <h4 class="font-black text-blue-800 mb-2 flex items-center gap-2"><i data-lucide="target" class="w-5 h-5 text-blue-600"></i> 本區學習目標</h4>
+                        <p class="text-sm">本階段旨在鞏固初中生的語文基石，消滅常見的「錯別字」，並學會根據上下文語境，精準辨析與使用基礎成語。</p>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-slate-800 mb-2 flex items-center gap-2"><i data-lucide="scan-line" class="w-5 h-5 text-rose-500"></i> 重點一：錯字排雷秘訣</h4>
+                        <ul class="list-disc pl-5 space-y-2 text-sm text-slate-600">
+                            <li><strong class="text-slate-800">辨析「形近字」與「音近字」：</strong>中文字常因讀音相同或長相相似而寫錯。例如：「破釜沉舟」的「釜」是鍋子（金字底），千萬別寫成砍柴的「斧」。</li>
+                            <li><strong class="text-slate-800">部首推測法：</strong>遇到不確定的字，先聯想意思。跟水有關找「水部」，跟心理/情緒有關找「豎心旁/心部」。</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-slate-800 mb-2 flex items-center gap-2"><i data-lucide="brain-circuit" class="w-5 h-5 text-amber-500"></i> 重點二：形音義辨析</h4>
+                        <ul class="list-disc pl-5 space-y-2 text-sm text-slate-600">
+                            <li><strong class="text-slate-800">字義隨語境變化：</strong>同一個字在不同的成語中，意思可能完全不同！例如「破釜沉舟」裡的「沉」是使動用法（把船弄沉），而不是沉重。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 mt-4 shrink-0 flex justify-end">
+                    <button onclick="closeLearningGuide()" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-all shadow-md flex items-center gap-2">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        <span>我明白了，開始特訓</span>
                     </button>
                 </div>
             </div>
@@ -166,178 +215,396 @@
 
     <!-- ==========================================
          [防呆擴充題庫] 使用 addQuestion 函數
-         再也不用擔心漏打逗號導致全盤崩潰！
          ========================================== -->
     <script>
         const QUESTION_DATABASE = [];
         
-        // 專屬新增題目的函數
         function addQuestion(taskData) {
             QUESTION_DATABASE.push(taskData);
         }
 
-        // ==========================
-        // ⬇️ 在這裡貼上你的題目 ⬇️
-        // ==========================
-        
         addQuestion({
-  "id": "task_001",
-  "theme": "待人接物",
-  "icon": "handshake",
-  "iconColor": "text-blue-500",
+          "id": "task_001",
+          "theme": "待人接物",
+          "icon": "handshake",
+          "iconColor": "text-blue-500",
+          "subQuestions": [
+            {
+              "type": "spot_error",
+              "content": "他對長輩非常有禮貌，絕不會有半點傲{漫|慢}的[態度]。",
+              "options": ["快", "慢", "漫", "長", "大"],
+              "explanation": "「傲慢」指輕視他人，對人沒有禮貌。不應該使用水字旁的「漫」。"
+            },
+            {
+              "type": "mcq",
+              "content": "形容待人接物和藹可親，沒有架子，最適合用哪個成語？",
+              "options": [
+                { "text": "平易近人", "isCorrect": true },
+                { "text": "高高在上", "isCorrect": false },
+                { "text": "盛氣凌人", "isCorrect": false }
+              ],
+              "explanation": "「平易」指態度平和；「近人」指容易親近。比喻態度和藹，使人容易親近。"
+            },
+            {
+              "type": "tap_fill",
+              "content": "李校長為人[_]，深受全體師生愛戴。",
+              "options": ["和藹可親", "橫行霸道", "尖酸刻薄"],
+              "correct": "和藹可親",
+              "explanation": "「和藹可親」形容態度溫和，容易接近，最適合用來形容受人愛戴的校長。"
+            }
+          ]
+        });
+
+        addQuestion({
+          "id": "task_002",
+          "theme": "學習態度",
+          "icon": "graduation-cap",
+          "iconColor": "text-indigo-500",
+          "subQuestions": [
+            {
+              "type": "spot_error",
+              "content": "學習必須按部就班，不可妄想一{足|蹴}可幾，否則只是[徒勞無功]。",
+              "options": ["足", "就", "踏", "蹴", "步"],
+              "explanation": "「一蹴可幾」指踏一步就可以成功，比喻事情輕而易舉，一下子就能完成。「蹴」是踏的意思。"
+            },
+            {
+              "type": "mcq",
+              "content": "「囫圇吞棗」比喻甚麼？",
+              "options": [
+                { "text": "理解事物非常透徹", "isCorrect": false },
+                { "text": "理解事物含糊不清，不加分析", "isCorrect": true },
+                { "text": "吃飯速度很快，不顧儀態", "isCorrect": false }
+              ],
+              "explanation": "「囫圇」是完整、整個的意思。把棗子整個吞下去，比喻理解事物含糊不清或學習時不求甚解。"
+            },
+            {
+              "type": "tap_fill",
+              "content": "他讀書總是[_]，不求甚解，結果考試成績一塌糊塗。",
+              "options": ["尋根究柢", "走馬看花", "溫故知新"],
+              "correct": "走馬看花",
+              "explanation": "「走馬看花」比喻大略地觀察一下，不夠仔細，與後文的「不求甚解」呼應。"
+            }
+          ]
+        });
+addQuestion({
+  "id": "task_006",
+  "theme": "景色描寫",
+  "icon": "sun",
+  "iconColor": "text-amber-500",
   "subQuestions": [
     {
       "type": "spot_error",
-      "content": "他對長輩非常有禮貌，絕不會有半點傲{漫|慢}的[態度]。",
-      "options": ["快", "慢", "漫", "長", "大"]
+      "content": "太陽冉冉升起，晨{犧|曦}照耀大地，喚醒了[沉睡]的萬物。",
+      "options": ["犧", "羲", "曦", "儀", "微"],
+      "explanation": "「晨曦」指早晨的陽光。「曦」字部首為日，與太陽有關；「犧」則指古代祭祀用的牲畜。"
     },
     {
       "type": "mcq",
-      "question": "形容待人接物和藹可親，沒有架子，最適合用哪個成語？",
+      "content": "「山明水秀」的意思是？",
       "options": [
-        { "text": "平易近人", "isCorrect": true },
-        { "text": "高高在上", "isCorrect": false },
-        { "text": "盛氣凌人", "isCorrect": false }
+        { "text": "形容風景優美", "isCorrect": true },
+        { "text": "形容氣候惡劣", "isCorrect": false },
+        { "text": "形容山勢險峻", "isCorrect": false }
       ],
-      "hint": "指態度謙和，容易讓人親近。",
-      "explanation": "「平易」指態度平和；「近人」指容易親近。比喻態度和藹，使人容易親近。"
+      "explanation": "「明」指明朗，「秀」指秀美。形容山水風景優美秀麗。"
     },
     {
       "type": "tap_fill",
-      "content": "李校長為人[_]，深受全體師生愛戴。",
-      "options": ["和藹可親", "橫行霸道", "尖酸刻薄"],
-      "correct": "和藹可親"
+      "content": "秋天的郊野公園[_]，滿山紅葉引人入勝。",
+      "options": ["秋高氣爽", "山明水秀", "春暖花開"],
+      "correct": "秋高氣爽",
+      "explanation": "「秋高氣爽」形容秋天天空晴朗高遠，氣候涼爽宜人，最適合用來描述秋季出遊的天氣。"
     }
   ]
 });
 
 addQuestion({
-  "id": "task_002",
-  "theme": "學習態度",
-  "icon": "graduation-cap",
-  "iconColor": "text-indigo-500",
+  "id": "task_007",
+  "theme": "操守品德",
+  "icon": "shield",
+  "iconColor": "text-zinc-500",
   "subQuestions": [
     {
       "type": "spot_error",
-      "content": "學習必須按部就班，不可妄想一{足|蹴}可幾，否則只是[徒勞無功]。",
-      "options": ["足", "就", "踏", "蹴", "步"]
+      "content": "他向來奉公守法，絕不與那些宵小之徒同流合{烏|污}，[同謀]作惡。",
+      "options": ["烏", "嗚", "污", "朽", "惡"],
+      "explanation": "「同流合污」指跟隨壞人一起做壞事。「污」是骯髒、不潔的意思，不能寫作「烏」。"
     },
     {
       "type": "mcq",
-      "question": "「囫圇吞棗」比喻甚麼？",
+      "content": "形容人品行高潔，不與世俗同流合污的成語是？",
       "options": [
-        { "text": "理解事物非常透徹", "isCorrect": false },
-        { "text": "理解事物含糊不清，不加分析", "isCorrect": true },
-        { "text": "吃飯速度很快，不顧儀態", "isCorrect": false }
+        { "text": "出淤泥而不染", "isCorrect": true },
+        { "text": "近朱者赤", "isCorrect": false },
+        { "text": "隨波逐流", "isCorrect": false }
       ],
-      "hint": "把棗子整個吞下去，沒有咬碎品嚐味道。",
-      "explanation": "「囫圇」是完整、整個的意思。比喻理解事物含糊不清或學習時不求甚解。"
+      "explanation": "「出淤泥而不染」本指蓮花從污泥中長出卻不沾染污垢，比喻在不良環境中仍能保持高潔的品格。"
     },
     {
       "type": "tap_fill",
-      "content": "他讀書總是[_]，不求甚解，結果考試成績一塌糊塗。",
-      "options": ["尋根究柢", "走馬看花", "溫故知新"],
-      "correct": "走馬看花"
+      "content": "君子處世應當[_]，不受外界物欲所誘惑。",
+      "options": ["潔身自愛", "同流合污", "狼狽為奸"],
+      "correct": "潔身自愛",
+      "explanation": "「潔身自愛」指保持自身的純潔，不肯同流合污。符合句中不受誘惑的君子形象。"
     }
   ]
 });
 
 addQuestion({
-  "id": "task_003",
-  "theme": "面對困難",
-  "icon": "mountain",
-  "iconColor": "text-slate-500",
+  "id": "task_008",
+  "theme": "勤奮好學",
+  "icon": "flame",
+  "iconColor": "text-red-600",
   "subQuestions": [
     {
       "type": "spot_error",
-      "content": "面對眼前的重重困難，我們絕不能氣{磊|餒}，必須咬緊牙關[堅持]下去。",
-      "options": ["壘", "餒", "磊", "妥", "推"]
+      "content": "為了應付文憑試，他廢{侵|寢}忘餐地溫習，連[休息]的時間也沒有。",
+      "options": ["侵", "寢", "浸", "寐", "醒"],
+      "explanation": "「廢寢忘餐」指顧不得睡覺，忘記了吃飯。「寢」是睡覺的意思，常誤寫為「侵」。"
     },
     {
       "type": "mcq",
-      "question": "「迎難而上」的意思是？",
+      "content": "「懸梁刺股」這個成語的典故與甚麼有關？",
       "options": [
-        { "text": "遇到困難就退縮", "isCorrect": false },
-        { "text": "把困難交給別人處理", "isCorrect": false },
-        { "text": "不怕困難，勇敢地迎着困難去克服", "isCorrect": true }
+        { "text": "刻苦學習", "isCorrect": true },
+        { "text": "勇猛殺敵", "isCorrect": false },
+        { "text": "遭受酷刑", "isCorrect": false }
       ],
-      "hint": "字面意思是向着困難前進。",
-      "explanation": "指即使遇到困難也不退縮，反而勇敢地去面對和克服它。"
+      "explanation": "典故出自孫敬把頭髮懸在樑上，蘇秦用錐子刺大腿來防止打瞌睡，比喻發奮圖強，刻苦學習。"
     },
     {
       "type": "tap_fill",
-      "content": "即使創業路上充滿荊棘，他依然[_]，最終取得了成功。",
-      "options": ["知難而退", "百折不撓", "得過且過"],
-      "correct": "百折不撓"
+      "content": "只要我們抱著[_]的精神，再難的課題也能攻克。",
+      "options": ["鍥而不捨", "半途而廢", "得過且過"],
+      "correct": "鍥而不捨",
+      "explanation": "「鍥而不捨」比喻堅持到底，奮勉不懈。用來形容克服困難時應有的態度。"
     }
   ]
 });
 
 addQuestion({
-  "id": "task_004",
-  "theme": "時間觀念",
-  "icon": "clock",
-  "iconColor": "text-orange-500",
+  "id": "task_009",
+  "theme": "言辭溝通",
+  "icon": "message-circle",
+  "iconColor": "text-pink-500",
   "subQuestions": [
     {
       "type": "spot_error",
-      "content": "光陰似箭，日月如{索|梭}，我們應該好好珍惜[青春]時光。",
-      "options": ["索", "俊", "梭", "機", "線"]
+      "content": "他的演講非常精彩，口若懸{和|河}，滔滔不絕地[發表]偉論。",
+      "options": ["和", "河", "何", "海", "流"],
+      "explanation": "「口若懸河」形容能言善辯，說話就像傾瀉而下的河水一樣滔滔不絕。「河」為正確字。"
     },
     {
       "type": "mcq",
-      "question": "下列哪一個成語用來形容時間消逝得極快？",
+      "content": "哪一個成語用來形容說話毫無根據？",
       "options": [
-        { "text": "度日如年", "isCorrect": false },
-        { "text": "歲月如流", "isCorrect": true },
-        { "text": "一日三秋", "isCorrect": false }
+        { "text": "信口雌黃", "isCorrect": true },
+        { "text": "仗義執言", "isCorrect": false },
+        { "text": "理直氣壯", "isCorrect": false }
       ],
-      "hint": "想像時間就像流水一樣逝去。",
-      "explanation": "「歲月如流」形容時光如流水般迅速消逝；「度日如年」及「一日三秋」多用來形容日子漫長難熬或思念殷切。"
+      "explanation": "「信口雌黃」指不顧事實，隨口亂說。古人寫字用黃紙，寫錯了就用雌黃塗抹後重寫，引申為隨便更改話語、妄加評論。"
     },
     {
       "type": "tap_fill",
-      "content": "時間[_]，轉眼間我們已經初中畢業了。",
-      "options": ["白駒過隙", "長年累月", "度日如年"],
-      "correct": "白駒過隙"
+      "content": "談判桌上，雙方代表[_]，互不相讓，氣氛十分緊張。",
+      "options": ["唇槍舌劍", "阿諛奉承", "沉默是金"],
+      "correct": "唇槍舌劍",
+      "explanation": "「唇槍舌劍」形容言辭鋒利，爭辯激烈。適合用於形容談判桌上的緊張交鋒。"
     }
   ]
 });
 
 addQuestion({
-  "id": "task_005",
-  "theme": "品德修養",
-  "icon": "star",
-  "iconColor": "text-yellow-500",
+  "id": "task_010",
+  "theme": "儀態外表",
+  "icon": "user-check",
+  "iconColor": "text-emerald-500",
   "subQuestions": [
     {
       "type": "spot_error",
-      "content": "他向來奉公守法，絕對不會做作奸犯{缺|科}的[壞事]。",
-      "options": ["缺", "法", "罪", "科", "錯"]
+      "content": "他穿上西裝後顯得溫文爾{牙|雅}，與平時[隨便]的打扮判若兩人。",
+      "options": ["牙", "雅", "訝", "亞", "鴉"],
+      "explanation": "「溫文爾雅」形容人態度溫和，舉止斯文。「雅」指高雅、文雅。"
     },
     {
       "type": "mcq",
-      "question": "「光明磊落」形容人的甚麼特質？",
+      "content": "形容人精神飽滿、容光煥發的成語是？",
       "options": [
-        { "text": "做事偷偷摸摸", "isCorrect": false },
-        { "text": "胸懷坦白，行為正派", "isCorrect": true },
-        { "text": "極度聰明且有計謀", "isCorrect": false }
+        { "text": "神采奕奕", "isCorrect": true },
+        { "text": "萎靡不振", "isCorrect": false },
+        { "text": "蓬頭垢面", "isCorrect": false }
       ],
-      "hint": "心中沒有暗藏不可告人的秘密。",
-      "explanation": "「磊落」形容胸懷坦白。比喻心地無私，胸懷坦白，行為正派。"
+      "explanation": "「神采」指精神面貌，「奕奕」指精神煥發的樣子。「神采奕奕」形容人精神旺盛，容光煥發。"
     },
     {
       "type": "tap_fill",
-      "content": "只要我們做事[_]，就不怕別人的流言蜚語。",
-      "options": ["光明正大", "鬼鬼祟祟", "掩耳盜鈴"],
-      "correct": "光明正大"
+      "content": "經過一個月的休養，爺爺如今[_]，精神好多了。",
+      "options": ["容光煥發", "病入膏肓", "骨瘦如柴"],
+      "correct": "容光煥發",
+      "explanation": "「容光煥發」形容面色發亮，精神很好。符合休養後恢復健康的語境。"
     }
   ]
 });
 
-        // ==========================
-        // ⬆️ 新增題目請貼在上方 ⬆️
-        // ==========================
+addQuestion({
+  "id": "task_011",
+  "theme": "交友之道",
+  "icon": "users",
+  "iconColor": "text-blue-600",
+  "subQuestions": [
+    {
+      "type": "spot_error",
+      "content": "真正的朋友應該互相扶持，而不是在別人遇到困難時落井下{食|石}，袖手[旁觀]。",
+      "options": ["食", "石", "碩", "碎", "岩"],
+      "explanation": "「落井下石」指看見別人掉進井裡，不但不救，反而扔石頭下去。比喻乘人危難時加以陷害。"
+    },
+    {
+      "type": "mcq",
+      "content": "「割席絕交」比喻甚麼？",
+      "options": [
+        { "text": "朋友間因志趣不合而斷絕交往", "isCorrect": true },
+        { "text": "兩人劃清界線準備決鬥", "isCorrect": false },
+        { "text": "朋友之間分享食物", "isCorrect": false }
+      ],
+      "explanation": "典故出自管寧與華歆，管寧因不滿華歆的貪慕虛榮，割斷席子分開坐。後用來比喻朋友因志同道合而交，因志趣不合而絕交。"
+    },
+    {
+      "type": "tap_fill",
+      "content": "伯牙與子期是[_]，他們的故事流傳千古。",
+      "options": ["知音之交", "泛泛之交", "點頭之交"],
+      "correct": "知音之交",
+      "explanation": "「知音之交」指深深了解自己心意的朋友，源自俞伯牙與鍾子期高山流水遇知音的典故。"
+    }
+  ]
+});
+
+addQuestion({
+  "id": "task_012",
+  "theme": "情緒表達",
+  "icon": "heart-pulse",
+  "iconColor": "text-rose-500",
+  "subQuestions": [
+    {
+      "type": "spot_error",
+      "content": "聽到這個壞消息，她頓時感到悲慟欲{缺|絕}，眼淚奪眶[而出]。",
+      "options": ["缺", "絕", "決", "覺", "掘"],
+      "explanation": "「悲慟欲絕」指極度悲哀，幾乎要斷了氣。「絕」有氣絕、死亡之意。"
+    },
+    {
+      "type": "mcq",
+      "content": "「怒髮衝冠」形容人處於甚麼情緒？",
+      "options": [
+        { "text": "極度憤怒", "isCorrect": true },
+        { "text": "欣喜若狂", "isCorrect": false },
+        { "text": "驚恐萬分", "isCorrect": false }
+      ],
+      "explanation": "憤怒得頭髮直立，把帽子都頂了起來。形容極度憤怒。"
+    },
+    {
+      "type": "tap_fill",
+      "content": "得知自己獲獎的消息，他[_]，立刻打電話向父母報喜。",
+      "options": ["欣喜若狂", "愁眉不展", "心灰意冷"],
+      "correct": "欣喜若狂",
+      "explanation": "「欣喜若狂」形容高興到了極點，簡直要發狂了。常用來形容聽到好消息時的情緒反應。"
+    }
+  ]
+});
+
+addQuestion({
+  "id": "task_013",
+  "theme": "智慧計謀",
+  "icon": "brain",
+  "iconColor": "text-purple-600",
+  "subQuestions": [
+    {
+      "type": "spot_error",
+      "content": "諸葛亮神機妙{選|算}，早已預料到敵軍會來[偷襲]。",
+      "options": ["選", "算", "穿", "串", "數"],
+      "explanation": "「神機妙算」指神奇的機智和巧妙的謀劃。形容計謀高明，預料準確。「算」指謀劃、預測。"
+    },
+    {
+      "type": "mcq",
+      "content": "哪一個成語比喻做事毫無計劃，盲目亂碰？",
+      "options": [
+        { "text": "盲人瞎馬", "isCorrect": true },
+        { "text": "運籌帷幄", "isCorrect": false },
+        { "text": "深謀遠慮", "isCorrect": false }
+      ],
+      "explanation": "「盲人瞎馬」指瞎子騎著瞎馬，比喻面臨極大危險卻毫無計劃地盲目行動。"
+    },
+    {
+      "type": "tap_fill",
+      "content": "面對突如其來的危機，經理[_]，迅速制定了應對方案。",
+      "options": ["臨危不亂", "束手無策", "驚慌失措"],
+      "correct": "臨危不亂",
+      "explanation": "「臨危不亂」指面臨危險或緊急情況時，能保持鎮定，不慌亂。與後文「迅速制定方案」相呼應。"
+    }
+  ]
+});
+
+addQuestion({
+  "id": "task_014",
+  "theme": "行事作風",
+  "icon": "activity",
+  "iconColor": "text-teal-500",
+  "subQuestions": [
+    {
+      "type": "spot_error",
+      "content": "他做事總是雷厲風{形|行}，絕不拖泥帶水，深受[上司]賞識。",
+      "options": ["形", "行", "刑", "型", "走"],
+      "explanation": "「雷厲風行」比喻執行政策法令嚴厲迅速，也形容辦事聲勢猛烈，行動迅速。「行」是推行、行動之意。"
+    },
+    {
+      "type": "mcq",
+      "content": "「優柔寡斷」形容人做事怎樣？",
+      "options": [
+        { "text": "猶豫不決，缺乏決斷力", "isCorrect": true },
+        { "text": "果斷迅速，毫不猶豫", "isCorrect": false },
+        { "text": "粗心大意，馬虎了事", "isCorrect": false }
+      ],
+      "explanation": "「優柔」指猶豫不決；「寡斷」指缺乏決斷力。形容人做事拿不定主意，不夠果斷。"
+    },
+    {
+      "type": "tap_fill",
+      "content": "我們必須[_]，才能在競爭激烈的市場中立於不敗之地。",
+      "options": ["當機立斷", "猶豫不決", "墨守成規"],
+      "correct": "當機立斷",
+      "explanation": "「當機立斷」指在緊要關頭毫不猶豫地做出決定。是面對激烈競爭時應有的行事作風。"
+    }
+  ]
+});
+
+addQuestion({
+  "id": "task_015",
+  "theme": "成敗得失",
+  "icon": "target",
+  "iconColor": "text-red-500",
+  "subQuestions": [
+    {
+      "type": "spot_error",
+      "content": "經過多年的努力，他的事業終於步上了軌{導|道}，取得了[驕人]的成就。",
+      "options": ["導", "道", "到", "倒", "路"],
+      "explanation": "「軌道」原指火車行駛的路軌，引申為事物發展的常規路線。「道」為正確用字。"
+    },
+    {
+      "type": "mcq",
+      "content": "「功虧一簣」比喻甚麼？",
+      "options": [
+        { "text": "事情只差最後一步而未能完成", "isCorrect": true },
+        { "text": "努力得到豐厚回報", "isCorrect": false },
+        { "text": "做事毫無建樹", "isCorrect": false }
+      ],
+      "explanation": "「簣」是盛土的筐子。堆九仞高的山，只差一筐土而沒有堆成。比喻事情只差最後一點努力而未能完成。"
+    },
+    {
+      "type": "tap_fill",
+      "content": "這項工程如果現在放棄，就會[_]，實在太可惜了。",
+      "options": ["前功盡廢", "馬到功成", "如魚得水"],
+      "correct": "前功盡廢",
+      "explanation": "「前功盡廢」指以前的努力全部白費。形容半途而廢導致前面的心血付諸東流。"
+    }
+  ]
+});
     </script>
 
     <!-- ==========================================
@@ -348,11 +615,11 @@ addQuestion({
         let currentStepIndex = 0; 
         let stepAttempts = 0;
         let isStepAnswered = false;
-        let currentTaskFailed = false; // 嚴格判定：只要有一題錯兩次，整個任務就視為「需覆習」
+        let currentTaskFailed = false;
         
-        // 暫存 Spot Error 的狀態
         let pendingSpotElement = null;
         let pendingSpotCorrectWord = '';
+        let currentSpotGlobalCorrectWord = ''; // 紀錄該題真正的解答字
         
         let userProgress = JSON.parse(localStorage.getItem('spld_d1_level1_progress') || '{}');
 
@@ -362,11 +629,9 @@ addQuestion({
             renderLobby(); 
         });
 
-        // 更新大廳數據顯示
         function updateLobbyStats() {
             let pendingRewards = JSON.parse(localStorage.getItem('spld_pending_rewards') || '{"exp":0, "pts":0, "completed":[]}');
             let completedCount = Object.keys(userProgress).filter(k => userProgress[k] === 'completed').length;
-            
             document.getElementById('lobby-total-exp').innerText = pendingRewards.exp;
             document.getElementById('lobby-completed-count').innerText = `${completedCount} / ${QUESTION_DATABASE.length}`;
         }
@@ -408,7 +673,7 @@ addQuestion({
         function startTask(taskId) {
             currentTask = QUESTION_DATABASE.find(t => t.id === taskId);
             currentStepIndex = 0;
-            currentTaskFailed = false; // 重設嚴格判定
+            currentTaskFailed = false; 
             document.getElementById('lobby-view').classList.add('hidden');
             document.getElementById('question-view').classList.remove('hidden');
             renderStep();
@@ -420,19 +685,17 @@ addQuestion({
             pendingSpotElement = null;
             const subQ = currentTask.subQuestions[currentStepIndex];
 
-            // ⚠️ 終極防呆機制：自動填補 AI 可能漏掉的 JSON 欄位
+            // ⚠️ 防呆機制：若 AI 漏掉欄位，自動補齊
             const defaultTitle = subQ.type === 'spot_error' ? "第一階：錯字排雷" : (subQ.type === 'mcq' ? "第二階：形音義辨析" : "第三階：語境實戰替換");
             const defaultInstruction = subQ.type === 'spot_error' ? "請點擊句中不符合語境的錯別字，並從下方選出正確字詞。" : "請選出最適合的答案。";
             let contentStr = subQ.content || subQ.question || '（系統提示：題目內容遺失）';
 
-            // UI 狀態更新
             document.getElementById('q-feedback-box').classList.add('hidden');
             document.getElementById('q-action-buttons').classList.add('hidden');
             document.getElementById('spot-options-panel').classList.add('hidden');
             document.getElementById('attempt-hearts').innerHTML = `<i data-lucide="heart" class="w-5 h-5 text-rose-500 fill-rose-500"></i><i data-lucide="heart" class="w-5 h-5 text-rose-500 fill-rose-500"></i>`;
             document.getElementById('task-progress-bar').style.width = `${((currentStepIndex) / 3) * 100}%`;
             
-            // 節點指示器
             const indicators = document.getElementById('step-indicators');
             indicators.innerHTML = '';
             for(let i=0; i<3; i++) {
@@ -449,14 +712,16 @@ addQuestion({
             zone.innerHTML = '';
 
             if (subQ.type === 'spot_error') {
-                let html = contentStr.replace(/\{([^|]+)\|([^}]+)\}/g, `<span class="spot-target" onclick="triggerSpotOptions(this, true, '$2')">$1</span>`)
-                                     .replace(/\[([^\]]+)\]/g, `<span class="spot-target" onclick="triggerSpotOptions(this, false, '')">$1</span>`);
+                let html = contentStr.replace(/\{([^|]+)\|([^}]+)\}/g, (match, wrong, right) => {
+                    currentSpotGlobalCorrectWord = right;
+                    return `<span class="spot-target" onclick="triggerSpotOptions(this, true, '${right}')">${wrong}</span>`;
+                }).replace(/\[([^\]]+)\]/g, `<span class="spot-target" onclick="triggerSpotOptions(this, false, '')">$1</span>`);
+                
                 zone.innerHTML = `<div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 text-lg font-medium leading-loose text-slate-800" id="tts-target">${html}</div>`;
                 
                 const optContainer = document.getElementById('spot-options-container');
                 optContainer.innerHTML = '';
-                // 若沒有給 options，自動補上假選項防呆
-                let opts = subQ.options && subQ.options.length === 5 ? subQ.options : ["選項A", "選項B", "選項C", "選項D", "請修復 JSON"];
+                let opts = subQ.options && subQ.options.length === 5 ? subQ.options : ["選項A", "選項B", "選項C", "選項D", currentSpotGlobalCorrectWord || "正確字"];
                 const shuffledOpts = [...opts].sort(() => 0.5 - Math.random());
                 shuffledOpts.forEach(opt => {
                     optContainer.innerHTML += `<button onclick="confirmSpotChoice(this, '${opt}')" class="spot-opt-btn">${opt}</button>`;
@@ -486,15 +751,38 @@ addQuestion({
         }
 
         // ==========================================
-        // 互動邏輯：兩階段錯字排雷
+        // 互動邏輯：明確揭曉正確答案機制 (Reveal Answers)
         // ==========================================
+        
         window.triggerSpotOptions = function(el, isTarget, correctWord) {
             if(isStepAnswered) return;
             document.querySelectorAll('.spot-target').forEach(n => n.classList.remove('active-selection'));
             
             if(!isTarget) {
+                // 點擊到干擾詞，算錯 1 次
+                stepAttempts++;
+                updateHearts();
+                playSound('wrong');
                 el.classList.add('resolved-wrong');
-                handleAnswer(false, null, () => {});
+                
+                const subQ = currentTask.subQuestions[currentStepIndex];
+                if (stepAttempts === 1) {
+                    showFeedback('hint', '❌ 找錯地方了，請再試一次！');
+                } else {
+                    isStepAnswered = true;
+                    currentTaskFailed = true;
+                    
+                    // 強制揭曉正確的錯字位置與正確字
+                    const correctEl = document.querySelector(`.spot-target[onclick*="true"]`);
+                    if(correctEl) {
+                        correctEl.innerText = currentSpotGlobalCorrectWord;
+                        correctEl.classList.add('resolved-success');
+                    }
+                    
+                    document.getElementById('spot-options-panel').classList.add('hidden');
+                    showFeedback('failed', `正確答案是「${currentSpotGlobalCorrectWord}」。<br><br>${subQ.explanation || '系統未提供詳細解析。'}`);
+                    showNextBtn();
+                }
                 return;
             }
 
@@ -506,58 +794,129 @@ addQuestion({
 
         window.confirmSpotChoice = function(btnEl, selectedWord) {
             if(isStepAnswered) return;
+            const subQ = currentTask.subQuestions[currentStepIndex];
             const isCorrect = (selectedWord === pendingSpotCorrectWord);
             
-            handleAnswer(isCorrect, 
-                () => { 
-                    pendingSpotElement.innerText = selectedWord; 
-                    pendingSpotElement.classList.remove('active-selection');
-                    pendingSpotElement.classList.add('resolved-success'); 
-                    document.getElementById('spot-options-panel').classList.add('hidden');
-                }, 
-                () => { 
-                    btnEl.classList.add('bg-rose-100', 'text-rose-700', 'border-rose-300', 'pointer-events-none');
-                }
-            );
-        }
-
-        // --- 其他互動 ---
-        window.checkMCQ = function(el, isCorrect) { if(isStepAnswered) return; handleAnswer(isCorrect, () => { el.classList.add('correct'); }, () => { el.classList.add('wrong'); }); }
-        window.checkTapFill = function(el, isCorrect, word) { 
-            if(isStepAnswered) return; 
-            handleAnswer(isCorrect, 
-                () => { document.getElementById('blank-slot').innerText = word; document.getElementById('blank-slot').classList.add('filled'); el.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700'); }, 
-                () => { el.classList.add('border-rose-300', 'bg-rose-50', 'text-rose-700'); }
-            ); 
-        }
-
-        // ==========================================
-        // 核心判定與 UI 控制
-        // ==========================================
-        function handleAnswer(isCorrect, successUI, failUI) {
-            const subQ = currentTask.subQuestions[currentStepIndex];
             if (isCorrect) {
                 isStepAnswered = true;
                 playSound('correct');
-                successUI();
-                showFeedback('success', subQ.explanation || '正確無誤，請前往下一階段！');
+                pendingSpotElement.innerText = selectedWord; 
+                pendingSpotElement.classList.remove('active-selection');
+                pendingSpotElement.classList.add('resolved-success'); 
+                document.getElementById('spot-options-panel').classList.add('hidden');
+                
+                showFeedback('success', subQ.explanation || '答對了！');
                 showNextBtn();
             } else {
                 stepAttempts++;
-                failUI();
                 updateHearts();
                 playSound('wrong');
-                if(stepAttempts === 1) { 
-                    showFeedback('hint', subQ.hint || '💡 請再仔細思考一下！'); 
-                } else { 
-                    isStepAnswered = true; 
-                    currentTaskFailed = true; // ⚠️ 標記此任務已被扣分
+                btnEl.classList.add('bg-rose-100', 'text-rose-700', 'border-rose-300', 'pointer-events-none');
+                
+                if (stepAttempts === 1) {
+                    showFeedback('hint', '❌ 答錯了，請再試一次！');
+                } else {
+                    isStepAnswered = true;
+                    currentTaskFailed = true;
+                    
+                    // 強制揭曉答案
+                    pendingSpotElement.innerText = pendingSpotCorrectWord;
+                    pendingSpotElement.classList.remove('active-selection');
+                    pendingSpotElement.classList.add('resolved-wrong'); 
                     document.getElementById('spot-options-panel').classList.add('hidden');
-                    showFeedback('failed', subQ.explanation || '無詳細解析。'); 
-                    showNextBtn(); 
+                    
+                    showFeedback('failed', `正確答案是「${pendingSpotCorrectWord}」。<br><br>${subQ.explanation || '系統未提供詳細解析。'}`);
+                    showNextBtn();
                 }
             }
         }
+
+        window.checkMCQ = function(el, isCorrect) { 
+            if(isStepAnswered) return; 
+            const subQ = currentTask.subQuestions[currentStepIndex];
+            
+            if(isCorrect) {
+                isStepAnswered = true;
+                playSound('correct');
+                el.classList.add('correct');
+                showFeedback('success', subQ.explanation || '答對了！');
+                showNextBtn();
+            } else {
+                stepAttempts++;
+                updateHearts();
+                playSound('wrong');
+                el.classList.add('wrong');
+                
+                if(stepAttempts === 1) {
+                    showFeedback('hint', '❌ 答錯了，請再試一次！');
+                } else {
+                    isStepAnswered = true;
+                    currentTaskFailed = true;
+                    
+                    // 強制標示出正確的選項
+                    const correctText = subQ.options.find(o => o.isCorrect).text;
+                    const allBtns = document.querySelectorAll('#mcq-options .mcq-btn');
+                    allBtns.forEach(b => {
+                        b.classList.add('pointer-events-none'); // 鎖定所有選項
+                        if(b.innerText === correctText) {
+                            b.classList.add('correct'); // 將正確答案亮起綠色
+                        }
+                    });
+
+                    showFeedback('failed', `正確答案是「${correctText}」。<br><br>${subQ.explanation || '系統未提供詳細解析。'}`);
+                    showNextBtn();
+                }
+            }
+        }
+        
+        window.checkTapFill = function(el, isCorrect, word) { 
+            if(isStepAnswered) return; 
+            const subQ = currentTask.subQuestions[currentStepIndex];
+            
+            if(isCorrect) {
+                isStepAnswered = true;
+                playSound('correct');
+                document.getElementById('blank-slot').innerText = word; 
+                document.getElementById('blank-slot').classList.add('filled'); 
+                el.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+                document.querySelectorAll('#tap-options button').forEach(b => b.classList.add('opacity-50', 'pointer-events-none'));
+                
+                showFeedback('success', subQ.explanation || '答對了！');
+                showNextBtn();
+            } else {
+                stepAttempts++;
+                updateHearts();
+                playSound('wrong');
+                el.classList.add('border-rose-300', 'bg-rose-50', 'text-rose-700', 'pointer-events-none');
+                
+                if(stepAttempts === 1) {
+                    showFeedback('hint', '❌ 答錯了，請再試一次！');
+                } else {
+                    isStepAnswered = true;
+                    currentTaskFailed = true;
+                    
+                    // 強制填入正確答案
+                    document.getElementById('blank-slot').innerText = subQ.correct;
+                    document.getElementById('blank-slot').classList.add('filled');
+                    
+                    document.querySelectorAll('#tap-options button').forEach(b => {
+                        b.classList.add('opacity-50', 'pointer-events-none');
+                        // 亮起正確按鈕
+                        if(b.innerText === subQ.correct) {
+                            b.classList.remove('opacity-50', 'border-rose-300', 'bg-rose-50', 'text-rose-700');
+                            b.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+                        }
+                    });
+
+                    showFeedback('failed', `正確答案是「${subQ.correct}」。<br><br>${subQ.explanation || '系統未提供詳細解析。'}`);
+                    showNextBtn();
+                }
+            }
+        }
+
+        // ==========================================
+        // UI 控制與更新
+        // ==========================================
 
         function updateHearts() {
             let html = '';
@@ -572,7 +931,7 @@ addQuestion({
             if(type==='hint') fb.className = 'mt-6 p-4 rounded-xl transition-all bg-amber-50 border border-amber-200 text-amber-900';
             if(type==='success') fb.className = 'mt-6 p-4 rounded-xl transition-all bg-emerald-50 border border-emerald-200 text-emerald-900';
             if(type==='failed') fb.className = 'mt-6 p-4 rounded-xl transition-all bg-rose-50 border border-rose-200 text-rose-900';
-            fb.innerHTML = `<div class="flex items-start gap-3"><div class="mt-1">💡</div><div><p class="font-bold leading-relaxed">${text}</p></div></div>`;
+            fb.innerHTML = `<div class="flex items-start gap-3"><div class="mt-1">💡</div><div class="w-full"><p class="font-bold leading-relaxed text-sm md:text-base">${text}</p></div></div>`;
         }
 
         function showNextBtn() {
@@ -587,11 +946,9 @@ addQuestion({
                 renderStep();
             } else {
                 document.getElementById('task-progress-bar').style.width = `100%`;
-                
                 let pendingRewards = JSON.parse(localStorage.getItem('spld_pending_rewards') || '{"exp":0, "pts":0, "completed":[]}');
                 
                 if (!currentTaskFailed) {
-                    // 完美通關
                     playSound('task-complete');
                     if(userProgress[currentTask.id] !== 'completed') {
                         pendingRewards.exp += 50; 
@@ -604,7 +961,6 @@ addQuestion({
                         alert('👍 再次完美通關！溫故知新是學習的基石。');
                     }
                 } else {
-                    // 需覆習 (有錯過)
                     playSound('task-failed');
                     userProgress[currentTask.id] = 'failed';
                     localStorage.setItem('spld_d1_level1_progress', JSON.stringify(userProgress));
@@ -617,6 +973,8 @@ addQuestion({
         }
 
         window.returnToLobby = function() { renderLobby(); }
+        window.openLearningGuide = function() { try { playSound('correct'); } catch(e) {} document.getElementById('learning-guide-modal').classList.remove('hidden'); lucide.createIcons(); }
+        window.closeLearningGuide = function() { document.getElementById('learning-guide-modal').classList.add('hidden'); }
         
         let isSpeaking = false;
         window.speakCurrentQuestion = function() {
