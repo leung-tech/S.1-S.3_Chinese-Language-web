@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>字詞基礎與成語 - 基石奠基</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = { theme: { extend: { colors: { eyecare: { bg: '#FDF6E3', card: '#F4ECD8', text: '#2C3E50', border: '#E0D1B1' } } } } }
+    </script>
+
+    <style>
+        body { font-family: 'Noto Sans HK', sans-serif; letter-spacing: 0.06em; line-height: 2; }
+        .tts-highlight { background-color: #FEF08A !important; color: #000000 !important; border-radius: 6px; padding: 4px 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* 點擊偵錯樣式 */
+        .spot-target { border-bottom: 3px dashed #60A5FA; color: #1D4ED8; font-weight: 900; cursor: pointer; padding: 0 4px; margin: 0 2px; border-radius: 4px; transition: all 0.2s; }
+        .spot-target:hover { background-color: #EFF6FF; border-bottom-color: #3B82F6; }
+        .spot-target.resolved-success { background-color: #D1FAE5; color: #047857; border-bottom: 3px solid #10B981; pointer-events: none; }
+        .spot-target.resolved-wrong { color: #94A3B8; border-bottom: 2px solid #E2E8F0; pointer-events: none; }
+        .spot-target.active-selection { background-color: #FEF08A; border-bottom-color: #EAB308; color: #A16207; }
+        
+        /* 填空題樣式 */
+        .blank-slot { display: inline-block; min-width: 120px; height: 44px; border-bottom: 3px solid #3B82F6; margin: 0 8px; text-align: center; font-weight: 900; color: #1E40AF; background-color: #EFF6FF; border-radius: 6px 6px 0 0; line-height: 44px; transition: all 0.3s; }
+        .blank-slot.filled { background-color: #D1FAE5; color: #047857; border-bottom-color: #10B981; }
+
+        /* 選擇題與選項按鈕樣式 */
+        .mcq-btn { width: 100%; text-align: left; padding: 16px; border-radius: 12px; border: 2px solid #E2E8F0; font-weight: 700; transition: all 0.2s; }
+        .mcq-btn:hover { border-color: #93C5FD; background-color: #EFF6FF; }
+        .mcq-btn.correct { border-color: #10B981; background-color: #D1FAE5; color: #065F46; pointer-events: none; }
+        .mcq-btn.wrong { border-color: #FDA4AF; background-color: #FFF1F2; color: #9F1239; pointer-events: none; }
+
+        /* 錯字5選1選項按鈕 */
+        .spot-opt-btn { padding: 12px; border-radius: 12px; border: 2px solid #E2E8F0; font-weight: 900; font-size: 1.125rem; text-align: center; transition: all 0.2s; background: white; color: #334155; }
+        .spot-opt-btn:hover { border-color: #60A5FA; background-color: #EFF6FF; color: #1D4ED8; transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+
+        /* 漸進式節點指示器 */
+        .step-node { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #CBD5E1; transition: all 0.3s; }
+        .step-node.active { background-color: #3B82F6; border-color: #3B82F6; transform: scale(1.2); }
+        .step-node.completed { background-color: #10B981; border-color: #10B981; }
+    </style>
+</head>
+<body class="bg-eyecare-bg text-eyecare-text min-h-screen pb-20">
+
+    <header class="bg-white/90 backdrop-blur-md border-b border-eyecare-border sticky top-0 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex justify-between items-center">
+            <a href="index.html" class="flex items-center gap-2 text-slate-500 hover:text-blue-600 font-bold transition-colors">
+                <i data-lucide="home" class="w-5 h-5"></i><span class="hidden sm:inline">返回總部</span>
+            </a>
+            <div class="flex flex-col items-center">
+                <h1 class="text-base font-black text-slate-800 flex items-center gap-2">
+                    <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-xs">基石奠基 🌱</span>
+                    字詞基礎與成語
+                </h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="speakCurrentQuestion()" class="p-2 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg transition-all"><i data-lucide="volume-2" class="w-5 h-5"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 mt-8" id="mainContainer">
+        
+        <!-- 大廳視圖 (Lobby) -->
+        <div id="lobby-view" class="fade-in">
+            <!-- 學生進度儀表板 -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 mb-8 flex justify-between items-center flex-wrap gap-4">
+                <div>
+                    <h2 class="text-2xl font-black text-slate-800">選擇漸進式特訓任務</h2>
+                    <p class="text-sm font-bold text-slate-500 mt-1">每個任務包含 3 個連貫關卡，首次完美通關可獲大量經驗！</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="bg-blue-50 border border-blue-100 px-4 py-2 rounded-xl text-center">
+                        <p class="text-xs font-black text-blue-500">已完美通關</p>
+                        <p class="text-xl font-black text-blue-700"><span id="lobby-completed-count">0</span></p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-100 px-4 py-2 rounded-xl text-center">
+                        <p class="text-xs font-black text-amber-600">本區累積 EXP</p>
+                        <p class="text-xl font-black text-amber-600" id="lobby-total-exp">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="lobby-grid"></div>
+        </div>
+
+        <!-- 答題視圖 (Question View) -->
+        <div id="question-view" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-4">
+                <button onclick="returnToLobby()" class="text-sm font-bold text-blue-600 flex items-center gap-1"><i data-lucide="arrow-left" class="w-4 h-4"></i> 返回列表</button>
+                <div class="flex gap-2 items-center" id="step-indicators"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-eyecare-border relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-slate-100">
+                    <div id="task-progress-bar" class="h-full bg-blue-500 transition-all duration-500" style="width: 33%"></div>
+                </div>
+
+                <div class="flex justify-between items-start mb-6 mt-2">
+                    <div>
+                        <h2 class="text-lg font-black text-blue-600 mb-1" id="sub-q-type">Step 1: 錯別字診斷</h2>
+                        <p class="text-sm font-bold text-slate-500" id="sub-q-instruction">請點擊句子中的錯別字。</p>
+                    </div>
+                    <div class="flex gap-1" id="attempt-hearts">
+                        <i data-lucide="heart" class="w-5 h-5 text-rose-500 fill-rose-500"></i>
+                        <i data-lucide="heart" class="w-5 h-5 text-rose-500 fill-rose-500"></i>
+                    </div>
+                </div>
+
+                <!-- 互動區 -->
+                <div id="q-interactive-zone" class="min-h-[150px]"></div>
+
+                <!-- 錯字 5 選 1 面板 (動態顯示) -->
+                <div id="spot-options-panel" class="hidden mt-6 p-5 bg-blue-50/50 border border-blue-100 rounded-2xl fade-in">
+                    <p class="text-sm font-black text-blue-800 mb-3 text-center">請為選中的錯字選擇正確的替換字：</p>
+                    <div class="grid grid-cols-5 gap-2" id="spot-options-container">
+                        <!-- 按鈕由 JS 動態生成 -->
+                    </div>
+                </div>
+
+                <!-- 反饋區 -->
+                <div id="q-feedback-box" class="mt-6 p-4 rounded-xl hidden transition-all"></div>
+
+                <!-- 動作區 -->
+                <div class="mt-8 flex justify-end hidden" id="q-action-buttons">
+                    <button onclick="processNextSubQuestion()" id="btn-next-step" class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-md flex items-center gap-2">
+                        <span id="btn-next-text">進入下一階段</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 音效庫 -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            if (type === 'correct') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(659.25, audioCtx.currentTime); 
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'task-complete') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.15); osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.6);
+            } else if (type === 'task-failed') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.5);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+            }
+        }
+    </script>
+
+    <!-- ==========================================
+         [防呆擴充題庫] 使用 addQuestion 函數
+         再也不用擔心漏打逗號導致全盤崩潰！
+         ========================================== -->
+    <script>
+        const QUESTION_DATABASE = [];
+        
+        // 專屬新增題目的函數
+        function addQuestion(taskData) {
+            QUESTION_DATABASE.push(taskData);
+        }
+
+        // ==========================
+        // ⬇️ 在這裡貼上你的題目 ⬇️
+        // ==========================
+        
+        addQuestion({
+  "id": "task_001",
+  "theme": "待人接物",
+  "icon": "handshake",
+  "iconColor": "text-blue-500",
+  "subQuestions": [
+    {
+      "type": "spot_error",
+      "content": "他對長輩非常有禮貌，絕不會有半點傲{漫|慢}的[態度]。",
+      "options": ["快", "慢", "漫", "長", "大"]
+    },
+    {
+      "type": "mcq",
+      "question": "形容待人接物和藹可親，沒有架子，最適合用哪個成語？",
+      "options": [
+        { "text": "平易近人", "isCorrect": true },
+        { "text": "高高在上", "isCorrect": false },
+        { "text": "盛氣凌人", "isCorrect": false }
+      ],
+      "hint": "指態度謙和，容易讓人親近。",
+      "explanation": "「平易」指態度平和；「近人」指容易親近。比喻態度和藹，使人容易親近。"
+    },
+    {
+      "type": "tap_fill",
+      "content": "李校長為人[_]，深受全體師生愛戴。",
+      "options": ["和藹可親", "橫行霸道", "尖酸刻薄"],
+      "correct": "和藹可親"
+    }
+  ]
+});
+
+addQuestion({
+  "id": "task_002",
+  "theme": "學習態度",
+  "icon": "graduation-cap",
+  "iconColor": "text-indigo-500",
+  "subQuestions": [
+    {
+      "type": "spot_error",
+      "content": "學習必須按部就班，不可妄想一{足|蹴}可幾，否則只是[徒勞無功]。",
+      "options": ["足", "就", "踏", "蹴", "步"]
+    },
+    {
+      "type": "mcq",
+      "question": "「囫圇吞棗」比喻甚麼？",
+      "options": [
+        { "text": "理解事物非常透徹", "isCorrect": false },
+        { "text": "理解事物含糊不清，不加分析", "isCorrect": true },
+        { "text": "吃飯速度很快，不顧儀態", "isCorrect": false }
+      ],
+      "hint": "把棗子整個吞下去，沒有咬碎品嚐味道。",
+      "explanation": "「囫圇」是完整、整個的意思。比喻理解事物含糊不清或學習時不求甚解。"
+    },
+    {
+      "type": "tap_fill",
+      "content": "他讀書總是[_]，不求甚解，結果考試成績一塌糊塗。",
+      "options": ["尋根究柢", "走馬看花", "溫故知新"],
+      "correct": "走馬看花"
+    }
+  ]
+});
+
+addQuestion({
+  "id": "task_003",
+  "theme": "面對困難",
+  "icon": "mountain",
+  "iconColor": "text-slate-500",
+  "subQuestions": [
+    {
+      "type": "spot_error",
+      "content": "面對眼前的重重困難，我們絕不能氣{磊|餒}，必須咬緊牙關[堅持]下去。",
+      "options": ["壘", "餒", "磊", "妥", "推"]
+    },
+    {
+      "type": "mcq",
+      "question": "「迎難而上」的意思是？",
+      "options": [
+        { "text": "遇到困難就退縮", "isCorrect": false },
+        { "text": "把困難交給別人處理", "isCorrect": false },
+        { "text": "不怕困難，勇敢地迎着困難去克服", "isCorrect": true }
+      ],
+      "hint": "字面意思是向着困難前進。",
+      "explanation": "指即使遇到困難也不退縮，反而勇敢地去面對和克服它。"
+    },
+    {
+      "type": "tap_fill",
+      "content": "即使創業路上充滿荊棘，他依然[_]，最終取得了成功。",
+      "options": ["知難而退", "百折不撓", "得過且過"],
+      "correct": "百折不撓"
+    }
+  ]
+});
+
+addQuestion({
+  "id": "task_004",
+  "theme": "時間觀念",
+  "icon": "clock",
+  "iconColor": "text-orange-500",
+  "subQuestions": [
+    {
+      "type": "spot_error",
+      "content": "光陰似箭，日月如{索|梭}，我們應該好好珍惜[青春]時光。",
+      "options": ["索", "俊", "梭", "機", "線"]
+    },
+    {
+      "type": "mcq",
+      "question": "下列哪一個成語用來形容時間消逝得極快？",
+      "options": [
+        { "text": "度日如年", "isCorrect": false },
+        { "text": "歲月如流", "isCorrect": true },
+        { "text": "一日三秋", "isCorrect": false }
+      ],
+      "hint": "想像時間就像流水一樣逝去。",
+      "explanation": "「歲月如流」形容時光如流水般迅速消逝；「度日如年」及「一日三秋」多用來形容日子漫長難熬或思念殷切。"
+    },
+    {
+      "type": "tap_fill",
+      "content": "時間[_]，轉眼間我們已經初中畢業了。",
+      "options": ["白駒過隙", "長年累月", "度日如年"],
+      "correct": "白駒過隙"
+    }
+  ]
+});
+
+addQuestion({
+  "id": "task_005",
+  "theme": "品德修養",
+  "icon": "star",
+  "iconColor": "text-yellow-500",
+  "subQuestions": [
+    {
+      "type": "spot_error",
+      "content": "他向來奉公守法，絕對不會做作奸犯{缺|科}的[壞事]。",
+      "options": ["缺", "法", "罪", "科", "錯"]
+    },
+    {
+      "type": "mcq",
+      "question": "「光明磊落」形容人的甚麼特質？",
+      "options": [
+        { "text": "做事偷偷摸摸", "isCorrect": false },
+        { "text": "胸懷坦白，行為正派", "isCorrect": true },
+        { "text": "極度聰明且有計謀", "isCorrect": false }
+      ],
+      "hint": "心中沒有暗藏不可告人的秘密。",
+      "explanation": "「磊落」形容胸懷坦白。比喻心地無私，胸懷坦白，行為正派。"
+    },
+    {
+      "type": "tap_fill",
+      "content": "只要我們做事[_]，就不怕別人的流言蜚語。",
+      "options": ["光明正大", "鬼鬼祟祟", "掩耳盜鈴"],
+      "correct": "光明正大"
+    }
+  ]
+});
+
+        // ==========================
+        // ⬆️ 新增題目請貼在上方 ⬆️
+        // ==========================
+    </script>
+
+    <!-- ==========================================
+         核心邏輯引擎
+         ========================================== -->
+    <script>
+        let currentTask = null;
+        let currentStepIndex = 0; 
+        let stepAttempts = 0;
+        let isStepAnswered = false;
+        let currentTaskFailed = false; // 嚴格判定：只要有一題錯兩次，整個任務就視為「需覆習」
+        
+        // 暫存 Spot Error 的狀態
+        let pendingSpotElement = null;
+        let pendingSpotCorrectWord = '';
+        
+        let userProgress = JSON.parse(localStorage.getItem('spld_d1_level1_progress') || '{}');
+
+        window.addEventListener('DOMContentLoaded', () => { 
+            lucide.createIcons(); 
+            updateLobbyStats();
+            renderLobby(); 
+        });
+
+        // 更新大廳數據顯示
+        function updateLobbyStats() {
+            let pendingRewards = JSON.parse(localStorage.getItem('spld_pending_rewards') || '{"exp":0, "pts":0, "completed":[]}');
+            let completedCount = Object.keys(userProgress).filter(k => userProgress[k] === 'completed').length;
+            
+            document.getElementById('lobby-total-exp').innerText = pendingRewards.exp;
+            document.getElementById('lobby-completed-count').innerText = `${completedCount} / ${QUESTION_DATABASE.length}`;
+        }
+
+        function renderLobby() {
+            document.getElementById('lobby-view').classList.remove('hidden');
+            document.getElementById('question-view').classList.add('hidden');
+            const grid = document.getElementById('lobby-grid');
+            grid.innerHTML = '';
+
+            QUESTION_DATABASE.forEach((task, index) => {
+                const status = userProgress[task.id];
+                let cardClass = "border-slate-200 bg-white hover:border-blue-400";
+                let statusUI = `<span class="text-xs font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded">⬜ 尚未挑戰</span>`;
+
+                if(status === 'completed') {
+                    cardClass = "border-amber-200 bg-amber-50 opacity-80";
+                    statusUI = `<span class="text-xs font-black text-amber-600 bg-amber-100 px-2 py-0.5 rounded border border-amber-200">🌟 已通關</span>`;
+                } else if (status === 'failed') {
+                    cardClass = "border-rose-200 bg-rose-50 opacity-80";
+                    statusUI = `<span class="text-xs font-black text-rose-600 bg-rose-100 px-2 py-0.5 rounded border border-rose-200">❌ 需覆習</span>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-2xl border-2 hover:shadow-md cursor-pointer transition-all flex flex-col justify-between ${cardClass}`;
+                card.onclick = () => startTask(task.id);
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center shrink-0 border border-slate-200"><i data-lucide="${task.icon}" class="w-5 h-5 ${task.iconColor}"></i></div>
+                        <h3 class="font-black text-base text-slate-800">${task.theme}</h3>
+                    </div>
+                    <div>${statusUI}</div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function startTask(taskId) {
+            currentTask = QUESTION_DATABASE.find(t => t.id === taskId);
+            currentStepIndex = 0;
+            currentTaskFailed = false; // 重設嚴格判定
+            document.getElementById('lobby-view').classList.add('hidden');
+            document.getElementById('question-view').classList.remove('hidden');
+            renderStep();
+        }
+
+        function renderStep() {
+            isStepAnswered = false;
+            stepAttempts = 0;
+            pendingSpotElement = null;
+            const subQ = currentTask.subQuestions[currentStepIndex];
+
+            // ⚠️ 終極防呆機制：自動填補 AI 可能漏掉的 JSON 欄位
+            const defaultTitle = subQ.type === 'spot_error' ? "第一階：錯字排雷" : (subQ.type === 'mcq' ? "第二階：形音義辨析" : "第三階：語境實戰替換");
+            const defaultInstruction = subQ.type === 'spot_error' ? "請點擊句中不符合語境的錯別字，並從下方選出正確字詞。" : "請選出最適合的答案。";
+            let contentStr = subQ.content || subQ.question || '（系統提示：題目內容遺失）';
+
+            // UI 狀態更新
+            document.getElementById('q-feedback-box').classList.add('hidden');
+            document.getElementById('q-action-buttons').classList.add('hidden');
+            document.getElementById('spot-options-panel').classList.add('hidden');
+            document.getElementById('attempt-hearts').innerHTML = `<i data-lucide="heart" class="w-5 h-5 text-rose-500 fill-rose-500"></i><i data-lucide="heart" class="w-5 h-5 text-rose-500 fill-rose-500"></i>`;
+            document.getElementById('task-progress-bar').style.width = `${((currentStepIndex) / 3) * 100}%`;
+            
+            // 節點指示器
+            const indicators = document.getElementById('step-indicators');
+            indicators.innerHTML = '';
+            for(let i=0; i<3; i++) {
+                let statusClass = 'bg-slate-200 border-slate-200';
+                if(i < currentStepIndex) statusClass = 'completed';
+                if(i === currentStepIndex) statusClass = 'active';
+                indicators.innerHTML += `<div class="step-node ${statusClass}"></div>`;
+            }
+
+            document.getElementById('sub-q-type').innerText = subQ.title || defaultTitle;
+            document.getElementById('sub-q-instruction').innerText = subQ.instruction || defaultInstruction;
+
+            const zone = document.getElementById('q-interactive-zone');
+            zone.innerHTML = '';
+
+            if (subQ.type === 'spot_error') {
+                let html = contentStr.replace(/\{([^|]+)\|([^}]+)\}/g, `<span class="spot-target" onclick="triggerSpotOptions(this, true, '$2')">$1</span>`)
+                                     .replace(/\[([^\]]+)\]/g, `<span class="spot-target" onclick="triggerSpotOptions(this, false, '')">$1</span>`);
+                zone.innerHTML = `<div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 text-lg font-medium leading-loose text-slate-800" id="tts-target">${html}</div>`;
+                
+                const optContainer = document.getElementById('spot-options-container');
+                optContainer.innerHTML = '';
+                // 若沒有給 options，自動補上假選項防呆
+                let opts = subQ.options && subQ.options.length === 5 ? subQ.options : ["選項A", "選項B", "選項C", "選項D", "請修復 JSON"];
+                const shuffledOpts = [...opts].sort(() => 0.5 - Math.random());
+                shuffledOpts.forEach(opt => {
+                    optContainer.innerHTML += `<button onclick="confirmSpotChoice(this, '${opt}')" class="spot-opt-btn">${opt}</button>`;
+                });
+            } 
+            else if (subQ.type === 'mcq') {
+                zone.innerHTML = `<div class="p-4 bg-slate-50 rounded-xl mb-4 text-lg font-bold text-slate-800" id="tts-target">${contentStr}</div><div class="space-y-3" id="mcq-options"></div>`;
+                const mcqBox = document.getElementById('mcq-options');
+                if(subQ.options) {
+                    subQ.options.forEach(opt => {
+                        mcqBox.innerHTML += `<button onclick="checkMCQ(this, ${opt.isCorrect})" class="mcq-btn">${opt.text}</button>`;
+                    });
+                }
+            }
+            else if (subQ.type === 'tap_fill') {
+                let html = contentStr.replace('[_]', `<span id="blank-slot" class="blank-slot">？</span>`);
+                zone.innerHTML = `<div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 text-lg font-medium leading-loose text-slate-800" id="tts-target">${html}</div><div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4" id="tap-options"></div>`;
+                const tapBox = document.getElementById('tap-options');
+                if(subQ.options) {
+                    const shuffled = [...subQ.options].sort(() => 0.5 - Math.random());
+                    shuffled.forEach(opt => {
+                        tapBox.innerHTML += `<button onclick="checkTapFill(this, ${opt === subQ.correct}, '${opt}')" class="py-4 rounded-xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50 font-black text-lg text-slate-700 transition-all">${opt}</button>`;
+                    });
+                }
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 互動邏輯：兩階段錯字排雷
+        // ==========================================
+        window.triggerSpotOptions = function(el, isTarget, correctWord) {
+            if(isStepAnswered) return;
+            document.querySelectorAll('.spot-target').forEach(n => n.classList.remove('active-selection'));
+            
+            if(!isTarget) {
+                el.classList.add('resolved-wrong');
+                handleAnswer(false, null, () => {});
+                return;
+            }
+
+            el.classList.add('active-selection');
+            pendingSpotElement = el;
+            pendingSpotCorrectWord = correctWord;
+            document.getElementById('spot-options-panel').classList.remove('hidden');
+        }
+
+        window.confirmSpotChoice = function(btnEl, selectedWord) {
+            if(isStepAnswered) return;
+            const isCorrect = (selectedWord === pendingSpotCorrectWord);
+            
+            handleAnswer(isCorrect, 
+                () => { 
+                    pendingSpotElement.innerText = selectedWord; 
+                    pendingSpotElement.classList.remove('active-selection');
+                    pendingSpotElement.classList.add('resolved-success'); 
+                    document.getElementById('spot-options-panel').classList.add('hidden');
+                }, 
+                () => { 
+                    btnEl.classList.add('bg-rose-100', 'text-rose-700', 'border-rose-300', 'pointer-events-none');
+                }
+            );
+        }
+
+        // --- 其他互動 ---
+        window.checkMCQ = function(el, isCorrect) { if(isStepAnswered) return; handleAnswer(isCorrect, () => { el.classList.add('correct'); }, () => { el.classList.add('wrong'); }); }
+        window.checkTapFill = function(el, isCorrect, word) { 
+            if(isStepAnswered) return; 
+            handleAnswer(isCorrect, 
+                () => { document.getElementById('blank-slot').innerText = word; document.getElementById('blank-slot').classList.add('filled'); el.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700'); }, 
+                () => { el.classList.add('border-rose-300', 'bg-rose-50', 'text-rose-700'); }
+            ); 
+        }
+
+        // ==========================================
+        // 核心判定與 UI 控制
+        // ==========================================
+        function handleAnswer(isCorrect, successUI, failUI) {
+            const subQ = currentTask.subQuestions[currentStepIndex];
+            if (isCorrect) {
+                isStepAnswered = true;
+                playSound('correct');
+                successUI();
+                showFeedback('success', subQ.explanation || '正確無誤，請前往下一階段！');
+                showNextBtn();
+            } else {
+                stepAttempts++;
+                failUI();
+                updateHearts();
+                playSound('wrong');
+                if(stepAttempts === 1) { 
+                    showFeedback('hint', subQ.hint || '💡 請再仔細思考一下！'); 
+                } else { 
+                    isStepAnswered = true; 
+                    currentTaskFailed = true; // ⚠️ 標記此任務已被扣分
+                    document.getElementById('spot-options-panel').classList.add('hidden');
+                    showFeedback('failed', subQ.explanation || '無詳細解析。'); 
+                    showNextBtn(); 
+                }
+            }
+        }
+
+        function updateHearts() {
+            let html = '';
+            for(let i=0; i<2; i++) { html += `<i data-lucide="heart" class="w-5 h-5 ${i < 2-stepAttempts ? 'text-rose-500 fill-rose-500' : 'text-slate-200 fill-slate-200'}"></i>`; }
+            document.getElementById('attempt-hearts').innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function showFeedback(type, text) {
+            const fb = document.getElementById('q-feedback-box');
+            fb.classList.remove('hidden');
+            if(type==='hint') fb.className = 'mt-6 p-4 rounded-xl transition-all bg-amber-50 border border-amber-200 text-amber-900';
+            if(type==='success') fb.className = 'mt-6 p-4 rounded-xl transition-all bg-emerald-50 border border-emerald-200 text-emerald-900';
+            if(type==='failed') fb.className = 'mt-6 p-4 rounded-xl transition-all bg-rose-50 border border-rose-200 text-rose-900';
+            fb.innerHTML = `<div class="flex items-start gap-3"><div class="mt-1">💡</div><div><p class="font-bold leading-relaxed">${text}</p></div></div>`;
+        }
+
+        function showNextBtn() {
+            document.getElementById('q-action-buttons').classList.remove('hidden');
+            const btnText = (currentStepIndex === 2) ? '完成任務結算' : '進入下一階段';
+            document.getElementById('btn-next-text').innerText = btnText;
+        }
+
+        window.processNextSubQuestion = function() {
+            if(currentStepIndex < 2) {
+                currentStepIndex++;
+                renderStep();
+            } else {
+                document.getElementById('task-progress-bar').style.width = `100%`;
+                
+                let pendingRewards = JSON.parse(localStorage.getItem('spld_pending_rewards') || '{"exp":0, "pts":0, "completed":[]}');
+                
+                if (!currentTaskFailed) {
+                    // 完美通關
+                    playSound('task-complete');
+                    if(userProgress[currentTask.id] !== 'completed') {
+                        pendingRewards.exp += 50; 
+                        pendingRewards.pts += 80;
+                        userProgress[currentTask.id] = 'completed';
+                        localStorage.setItem('spld_d1_level1_progress', JSON.stringify(userProgress));
+                        localStorage.setItem('spld_pending_rewards', JSON.stringify(pendingRewards));
+                        alert('🎉 完美通關本任務！獲得 50 EXP 與 80 PTS。');
+                    } else {
+                        alert('👍 再次完美通關！溫故知新是學習的基石。');
+                    }
+                } else {
+                    // 需覆習 (有錯過)
+                    playSound('task-failed');
+                    userProgress[currentTask.id] = 'failed';
+                    localStorage.setItem('spld_d1_level1_progress', JSON.stringify(userProgress));
+                    alert('⚠️ 任務結束。部分題目需要覆習，本次未獲得完美通關獎勵，請再次挑戰！');
+                }
+                
+                updateLobbyStats();
+                renderLobby();
+            }
+        }
+
+        window.returnToLobby = function() { renderLobby(); }
+        
+        let isSpeaking = false;
+        window.speakCurrentQuestion = function() {
+            if(isSpeaking) { window.speechSynthesis.cancel(); isSpeaking=false; return; }
+            const txt = document.getElementById('tts-target').innerText.replace('？','空格');
+            const u = new SpeechSynthesisUtterance(txt); u.lang='zh-HK'; u.rate=0.85;
+            u.onstart=()=>isSpeaking=true; u.onend=()=>isSpeaking=false;
+            window.speechSynthesis.speak(u);
+        }
+    </script>
+</body>
+</html>
